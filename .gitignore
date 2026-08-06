@@ -1,0 +1,30 @@
+# Dependências
+node_modules/
+
+# Variáveis de ambiente (nunca versionar credenciais)
+.env
+.env.test
+.env.*.local
+
+# Prisma — bancos SQLite locais e artefatos gerados
+prisma/*.db
+prisma/*.db-journal
+prisma/dev.db*
+prisma/test.db*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Cobertura de testes
+coverage/
+
+# Build
+dist/
+build/
+
+# Editores/SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

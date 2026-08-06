@@ -1,0 +1,77 @@
+// Schema do Prisma — Sistema de Gerenciamento de Biblioteca
+// Documentação: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Author {
+  id          Int      @id @default(autoincrement())
+  name        String
+  bio         String?
+  birthDate   DateTime?
+  nationality String?
+  books       Book[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("authors")
+}
+
+model Book {
+  id              Int      @id @default(autoincrement())
+  title           String
+  isbn            String   @unique
+  publishedYear   Int?
+  totalCopies     Int      @default(1)
+  availableCopies Int      @default(1)
+  authorId        Int
+  author          Author   @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  loans           Loan[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([authorId])
+  @@map("books")
+}
+
+model Member {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  phone     String?
+  active    Boolean  @default(true)
+  loans     Loan[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("members")
+}
+
+// status: "ACTIVE" | "RETURNED" (string, não enum nativo do Prisma,
+// para manter o schema portável entre PostgreSQL/MySQL/SQLite).
+// O atraso (overdue) é calculado em tempo de leitura (status ACTIVE + dueDate < hoje),
+// não é um estado persistido — evita estado desatualizado sem um job agendado.
+model Loan {
+  id         Int       @id @default(autoincrement())
+  bookId     Int
+  book       Book      @relation(fields: [bookId], references: [id], onDelete: Restrict)
+  memberId   Int
+  member     Member    @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  loanDate   DateTime  @default(now())
+  dueDate    DateTime
+  returnDate DateTime?
+  status     String    @default("ACTIVE")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([bookId])
+  @@index([memberId])
+  @@index([status])
+  @@map("loans")
+}
